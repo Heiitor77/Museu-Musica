@@ -92,8 +92,31 @@ export interface ApiLocalizacao {
   data_fim: string | null;
 }
 
-type ApiList<T> = T[] | { dados?: T[]; total?: number };
-type ApiItemResult<T> = T | { dados?: T };
+export interface ApiUsuario {
+  id_usuario: number;
+  nome: string;
+  username: string;
+  cargo: 'Administrador' | 'Responsável pelo acervo' | 'Funcionário' | string;
+  status: 'Ativo' | 'Inativo' | string;
+  data_cadastro?: string | null;
+}
+
+export interface CriarUsuarioPayload {
+  nome: string;
+  username: string;
+  senha: string;
+  cargo: string;
+}
+
+export interface AtualizarUsuarioPayload {
+  nome: string;
+  username: string;
+  cargo: string;
+  status: string;
+}
+
+type ApiList<T> = T[] | { dados?: T[]; usuarios?: T[]; total?: number };
+type ApiItemResult<T> = T | { dados?: T; usuario?: T };
 
 export const ESTADOS_CONSERVACAO_VALIDOS = [
   'Excelente',
@@ -121,15 +144,34 @@ export class AcervoApiService {
       if (error.status === 0) {
         return 'Não foi possível conectar ao servidor da API. Verifique se o backend está em execução.';
       }
+      if (error.status === 200 || /Http failure during parsing/i.test(error.message || '')) {
+        return 'Resposta inválida da API ao consultar os dados. Verifique se o backend e o proxy /api estão em execução.';
+      }
+      if (error.status === 401) {
+        return 'Sessão expirada ou não autorizada. Faça login novamente.';
+      }
+      if (error.status === 403) {
+        return 'Você não possui permissão para realizar esta ação.';
+      }
+
       const body = error.error as {
         erro?: unknown;
         mensagem?: unknown;
         detalhes?: Array<{ campo?: string; mensagem?: string }>;
+        erros?: Array<{ msg?: string; mensagem?: string }>;
       } | null;
 
       if (Array.isArray(body?.detalhes) && body.detalhes.length > 0) {
         const mensagens = body.detalhes
           .map((d) => d.mensagem)
+          .filter((m): m is string => typeof m === 'string' && m.length > 0);
+        if (mensagens.length > 0) {
+          return mensagens.join(' ');
+        }
+      }
+      if (Array.isArray(body?.erros) && body.erros.length > 0) {
+        const mensagens = body.erros
+          .map((e) => e.msg || e.mensagem)
           .filter((m): m is string => typeof m === 'string' && m.length > 0);
         if (mensagens.length > 0) {
           return mensagens.join(' ');
@@ -488,11 +530,40 @@ export class AcervoApiService {
     await firstValueFrom(this.http.delete(`${this.baseUrl}/itens-localizacao/${id}`));
   }
 
+  async listarUsuarios(): Promise<ApiUsuario[]> {
+    return this.lista(await firstValueFrom(this.http.get<ApiList<ApiUsuario>>(`${this.baseUrl}/auth/usuarios`)));
+  }
+
+  async buscarUsuario(id: number): Promise<ApiUsuario> {
+    return this.registro(await firstValueFrom(this.http.get<ApiItemResult<ApiUsuario>>(`${this.baseUrl}/auth/usuarios/${id}`)));
+  }
+
+  async criarUsuario(dados: CriarUsuarioPayload): Promise<ApiUsuario> {
+    return this.registro(
+      await firstValueFrom(this.http.post<ApiItemResult<ApiUsuario>>(`${this.baseUrl}/auth/usuarios`, dados)),
+    );
+  }
+
+  async atualizarUsuario(id: number, dados: AtualizarUsuarioPayload): Promise<ApiUsuario> {
+    return this.registro(
+      await firstValueFrom(this.http.put<ApiItemResult<ApiUsuario>>(`${this.baseUrl}/auth/usuarios/${id}`, dados)),
+    );
+  }
+
+  async desativarUsuario(id: number): Promise<void> {
+    await firstValueFrom(this.http.patch(`${this.baseUrl}/auth/usuarios/${id}/desativar`, {}));
+  }
+
   private lista<T>(response: ApiList<T>): T[] {
-    return Array.isArray(response) ? response : response.dados ?? [];
+    if (Array.isArray(response)) return response;
+    return response.dados ?? response.usuarios ?? [];
   }
 
   private registro<T>(response: ApiItemResult<T>): T {
-    return response && typeof response === 'object' && 'dados' in response ? (response.dados as T) : (response as T);
+    if (response && typeof response === 'object') {
+      if ('dados' in response && response.dados !== undefined) return response.dados as T;
+      if ('usuario' in response && response.usuario !== undefined) return response.usuario as T;
+    }
+    return response as T;
   }
 }

@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { registerLocaleData } from '@angular/common';
 import localePt from '@angular/common/locales/pt';
 import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
 
 import { DashboardComponent } from './dashboard-component';
 import { AcervoApiService } from '../services/acervo-api.service';
@@ -55,7 +56,7 @@ describe('DashboardComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [DashboardComponent],
-      providers: [provideRouter([]), { provide: AcervoApiService, useValue: apiMock }],
+      providers: [provideRouter([]), provideHttpClient(), { provide: AcervoApiService, useValue: apiMock }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DashboardComponent);

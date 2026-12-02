@@ -1,8 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { registerLocaleData } from '@angular/common';
+import localePt from '@angular/common/locales/pt';
 import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
 import { AcervoApiService } from '../services/acervo-api.service';
 
 import { MovimentacoesComponent } from './movimentacoes-component';
+
+registerLocaleData(localePt);
 
 describe('MovimentacoesComponent', () => {
   let component: MovimentacoesComponent;
@@ -12,7 +17,9 @@ describe('MovimentacoesComponent', () => {
     listarCategorias: vi.fn().mockResolvedValue([{ id_categoria: 1, nome: 'Instrumento de corda' }]),
     listarAtividades: vi.fn().mockResolvedValue([]),
     listarAtividadesItem: vi.fn().mockResolvedValue([]),
-    listarDestinos: vi.fn().mockResolvedValue([])
+    listarDestinos: vi.fn().mockResolvedValue([]),
+    listarDestinosCompletos: vi.fn().mockResolvedValue([]),
+    listarInstituicoes: vi.fn().mockResolvedValue([]),
   };
 
   beforeEach(async () => {
@@ -24,7 +31,7 @@ describe('MovimentacoesComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [MovimentacoesComponent],
-      providers: [provideRouter([]), { provide: AcervoApiService, useValue: apiMock }],
+      providers: [provideRouter([]), provideHttpClient(), { provide: AcervoApiService, useValue: apiMock }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MovimentacoesComponent);

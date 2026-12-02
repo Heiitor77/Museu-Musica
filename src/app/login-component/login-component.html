@@ -109,14 +109,20 @@
             </span>
           </div>
 
+          <div *ngIf="avisoSessao" class="alert alert-warning login-error" role="status">
+            <i class="bi bi-clock-history me-2" aria-hidden="true"></i>
+            {{ avisoSessao }}
+          </div>
+
           <div *ngIf="erro" class="alert alert-danger login-error" role="alert">
             <i class="bi bi-exclamation-circle me-2" aria-hidden="true"></i>
             {{ erro }}
           </div>
 
-          <button type="submit" class="btn btn-login w-100">
-            Entrar no sistema
-            <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i>
+          <button type="submit" class="btn btn-login w-100" [disabled]="carregando">
+            <span *ngIf="carregando" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            {{ carregando ? 'Validando acesso...' : 'Entrar no sistema' }}
+            <i *ngIf="!carregando" class="bi bi-arrow-right ms-2" aria-hidden="true"></i>
           </button>
         </form>
 

@@ -316,6 +316,9 @@ export class AcervoComponent implements OnInit {
       estado_conservacao: f.estado_conservacao,
       data_aquisicao: f.data_aquisicao,
     };
+    if (!this.editandoId && this.usuario.id_usuario) {
+      payload['id_usuario_cadastro'] = this.usuario.id_usuario;
+    }
 
     try {
       if (this.editandoId) {

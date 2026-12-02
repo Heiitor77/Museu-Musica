@@ -8,7 +8,8 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "serve:ssr:museumusica": "node dist/museumusica/server/server.mjs",
-    "dev": "node --watch src/server.js"
+    "dev": "node --watch src/server.js",
+    "dev:all": "node scripts/dev-full.js"
   },
   "private": true,
   "packageManager": "npm@11.6.2",
