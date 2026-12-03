@@ -102,7 +102,10 @@ export class AcervoComponent implements OnInit {
   formulario = this.fb.nonNullable.group({
     titulo: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(150)]],
     id_categoria: [0, Validators.min(1)],
+<<<<<<< HEAD
     id_sala: this.fb.control<number | null>(null, Validators.min(1)),
+=======
+>>>>>>> 6d897b20390fc990af91fb071208ed13f3bc4224
     origem: ['', Validators.maxLength(100)],
     descricao: ['', Validators.maxLength(5000)],
     estado_conservacao: ['Bom', Validators.required],
@@ -274,7 +277,10 @@ export class AcervoComponent implements OnInit {
     this.formulario.reset({
       titulo: '',
       id_categoria: 0,
+<<<<<<< HEAD
       id_sala: null,
+=======
+>>>>>>> 6d897b20390fc990af91fb071208ed13f3bc4224
       origem: '',
       descricao: '',
       estado_conservacao: 'Bom',
@@ -290,7 +296,10 @@ export class AcervoComponent implements OnInit {
     this.formulario.patchValue({
       titulo: item.titulo,
       id_categoria: item.id_categoria,
+<<<<<<< HEAD
       id_sala: null,
+=======
+>>>>>>> 6d897b20390fc990af91fb071208ed13f3bc4224
       origem: item.origem ?? '',
       descricao: item.descricao?.replace(/^\[Localização\]: [^\n]*\n?/, '') ?? '',
       estado_conservacao: item.conservacao_normalizada || 'Bom',
@@ -328,6 +337,7 @@ export class AcervoComponent implements OnInit {
         await this.api.atualizarItem(this.editandoId, payload);
         this.sucesso = `Peça “${f.titulo.trim()}” atualizada com sucesso.`;
       } else {
+<<<<<<< HEAD
         const novoItem = await this.api.criarItem(payload);
         let erroLocalizacao = '';
         if (f.id_sala !== null) {
@@ -351,6 +361,10 @@ export class AcervoComponent implements OnInit {
           this.sucesso = `Peça “${f.titulo.trim()}” cadastrada no acervo.`;
         }
         return;
+=======
+        await this.api.criarItem(payload);
+        this.sucesso = `Peça “${f.titulo.trim()}” cadastrada no acervo.`;
+>>>>>>> 6d897b20390fc990af91fb071208ed13f3bc4224
       }
       this.mostrandoFormulario = false;
       await this.carregar();
@@ -361,6 +375,7 @@ export class AcervoComponent implements OnInit {
     }
   }
 
+<<<<<<< HEAD
   private dataHoje(): string {
     const data = new Date();
     const ano = data.getFullYear();
@@ -369,6 +384,8 @@ export class AcervoComponent implements OnInit {
     return `${ano}-${mes}-${dia}`;
   }
 
+=======
+>>>>>>> 6d897b20390fc990af91fb071208ed13f3bc4224
   solicitarExclusao(item: ItemView): void {
     if (!this.isAdmin) {
       this.erro = 'A exclusão de peças do acervo é restrita a usuários com perfil Administrador.';

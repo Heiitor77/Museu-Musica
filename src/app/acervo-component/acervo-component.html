@@ -17,6 +17,10 @@
       [erro]="erro"
       [sucesso]="sucesso"
       [carregando]="carregando"
+<<<<<<< HEAD
+=======
+      aviso="A localização física utiliza a tabela ITEM_LOCALIZACAO (ID da sala). A API atual não expõe endpoint de listagem de salas, exibindo portanto o identificador da sala registrada."
+>>>>>>> 6d897b20390fc990af91fb071208ed13f3bc4224
       textoCarregamento="Carregando peças e vínculos do acervo..."
       (limparErro)="erro = ''"
       (limparSucesso)="sucesso = ''"
@@ -308,6 +312,7 @@
             />
           </div>
 
+<<<<<<< HEAD
           <div class="col-md-4" *ngIf="!editandoId">
             <label for="acervo-id-sala" class="form-label">Localização física · ID da sala</label>
             <input
@@ -325,6 +330,8 @@
             </span>
           </div>
 
+=======
+>>>>>>> 6d897b20390fc990af91fb071208ed13f3bc4224
           <div class="col-md-4">
             <label for="acervo-conservacao" class="form-label">Estado de conservação *</label>
             <select id="acervo-conservacao" class="form-select" formControlName="estado_conservacao">

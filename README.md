@@ -59,7 +59,11 @@ mysql -u root -p db_rest < sql/seed_demo.sql   # dados de demonstração
 ```bash
 npm install
 cp .env.example .env   # ajuste DB_HOST/USER/PASSWORD/NAME
+<<<<<<< HEAD
 node src/server.js     # API em http://localhost:3001
+=======
+node src/server.js     # API em http://localhost:3010
+>>>>>>> 6d897b20390fc990af91fb071208ed13f3bc4224
 ```
 
 ### 3. Frontend (Angular)

@@ -405,6 +405,31 @@
       </section>
     </div>
 
+<<<<<<< HEAD
+=======
+    <!-- Transparência sobre limitações do modelo/API atual -->
+    <section class="mm-panel">
+      <div class="mm-panel-header">
+        <div>
+          <span class="mm-kicker">ESCOPO TÉCNICO</span>
+          <h2 class="h5 mb-0 mt-1">Lacunas identificadas no modelo e na API atual</h2>
+        </div>
+      </div>
+      <div class="mm-panel-body small text-secondary">
+        <ul class="mb-0 ps-3 d-flex flex-column gap-2">
+          <li>
+            <strong>Nomes de salas (SALA / ITEM_LOCALIZACAO):</strong> a tabela <code>SALA</code> existe no DDL, porém não há rotas nem controllers na API REST para listar/cadastrar salas; por isso as localizações exibem apenas <code>id_sala</code>.
+          </li>
+          <li>
+            <strong>Responsável pela movimentação (ATIVIDADE × RESPONSAVEL):</strong> a tabela <code>ATIVIDADE</code> não possui coluna <code>id_responsavel</code> nem <code>id_usuario_movimentacao</code>; não é possível emitir relatório relacional de atividades por responsável sem evolução do banco.
+          </li>
+          <li>
+            <strong>Usuários e auditoria (USUARIO):</strong> não existem endpoints <code>/api/auth</code> nem <code>/api/usuarios</code>; o controle de autenticação e cargos opera localmente em sessão do navegador.
+          </li>
+        </ul>
+      </div>
+    </section>
+>>>>>>> 6d897b20390fc990af91fb071208ed13f3bc4224
   </main>
 
   <app-shell-footer></app-shell-footer>

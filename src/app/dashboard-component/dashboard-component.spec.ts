@@ -96,6 +96,7 @@ describe('DashboardComponent', () => {
       }),
     );
   });
+<<<<<<< HEAD
 
   it('displays the room ID from an item location', async () => {
     apiMock.listarLocalizacoes.mockResolvedValueOnce([
@@ -106,4 +107,6 @@ describe('DashboardComponent', () => {
 
     expect(component.itens[0].localizacao).toBe('Sala 2');
   });
+=======
+>>>>>>> 6d897b20390fc990af91fb071208ed13f3bc4224
 });
