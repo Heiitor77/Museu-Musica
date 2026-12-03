@@ -1,0 +1,141 @@
+<div class="login-page container-fluid p-0">
+  <div class="row g-0 min-vh-100">
+    <!-- Painel institucional -->
+    <section class="col-lg-7 d-none d-lg-flex brand-panel" aria-label="Apresentação institucional">
+      <div class="brand-overlay"></div>
+
+      <div class="brand-content">
+        <div class="museum-brand">
+          <div class="brand-icon" aria-hidden="true">
+            <i class="bi bi-music-note-beamed"></i>
+          </div>
+
+          <div>
+            <span class="brand-eyebrow">PATRIMÔNIO • CULTURA • HISTÓRIA</span>
+            <h1>Museu da<br />Música de Itu</h1>
+          </div>
+        </div>
+
+        <div class="brand-description">
+          <span class="gold-line"></span>
+          <p>
+            Preservando histórias, instrumentos e memórias
+            musicais que atravessam gerações.
+          </p>
+          <ul class="brand-highlights">
+            <li><i class="bi bi-check2-circle"></i> Catalogação e estado de conservação do acervo</li>
+            <li><i class="bi bi-check2-circle"></i> Controle de movimentações, exposições e laudos</li>
+            <li><i class="bi bi-check2-circle"></i> Rastreabilidade de destinos e instituições parceiras</li>
+          </ul>
+        </div>
+
+        <div class="brand-footer">
+          <span>SISTEMA DE GESTÃO DO ACERVO MUSEOLÓGICO</span>
+          <span>ITU · SÃO PAULO</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Painel de acesso -->
+    <main class="col-lg-5 col-12 login-panel">
+      <div class="login-container">
+        <div class="mobile-brand d-lg-none">
+          <div class="mobile-brand-icon" aria-hidden="true">
+            <i class="bi bi-music-note-beamed"></i>
+          </div>
+          <div>
+            <span>MUSEU DA MÚSICA DE ITU</span>
+            <small>GESTÃO DE ACERVO</small>
+          </div>
+        </div>
+
+        <div class="login-heading">
+          <span class="section-label">ÁREA RESTRITA</span>
+          <h2>Acesso ao sistema</h2>
+          <p>
+            Entre com suas credenciais institucionais para gerenciar o acervo
+            e acompanhar as atividades do museu.
+          </p>
+        </div>
+
+        <form class="login-form" (ngSubmit)="entrar()" novalidate>
+          <div class="mb-3">
+            <label for="usuario" class="form-label">Usuário</label>
+            <div class="input-wrapper">
+              <i class="bi bi-person input-icon" aria-hidden="true"></i>
+              <input
+                type="text"
+                id="usuario"
+                name="usuario"
+                class="form-control"
+                [class.is-invalid]="tentouEnviar && !usuario.trim()"
+                placeholder="Digite seu usuário"
+                [(ngModel)]="usuario"
+                autocomplete="username"
+                required
+              />
+            </div>
+            <span class="mm-field-error" *ngIf="tentouEnviar && !usuario.trim()">
+              Informe o nome de usuário.
+            </span>
+          </div>
+
+          <div class="mb-3">
+            <label for="senha" class="form-label">Senha</label>
+            <div class="input-wrapper">
+              <i class="bi bi-lock input-icon" aria-hidden="true"></i>
+              <input
+                [type]="mostrarSenha ? 'text' : 'password'"
+                id="senha"
+                name="senha"
+                class="form-control"
+                [class.is-invalid]="tentouEnviar && !senha"
+                placeholder="Digite sua senha"
+                [(ngModel)]="senha"
+                autocomplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                class="toggle-password"
+                (click)="mostrarSenha = !mostrarSenha"
+                [attr.aria-label]="mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'"
+              >
+                <i [class]="mostrarSenha ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
+              </button>
+            </div>
+            <span class="mm-field-error" *ngIf="tentouEnviar && !senha">
+              Informe sua senha de acesso.
+            </span>
+          </div>
+
+          <div *ngIf="avisoSessao" class="alert alert-warning login-error" role="status">
+            <i class="bi bi-clock-history me-2" aria-hidden="true"></i>
+            {{ avisoSessao }}
+          </div>
+
+          <div *ngIf="erro" class="alert alert-danger login-error" role="alert">
+            <i class="bi bi-exclamation-circle me-2" aria-hidden="true"></i>
+            {{ erro }}
+          </div>
+
+          <button type="submit" class="btn btn-login w-100" [disabled]="carregando">
+            <span *ngIf="carregando" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            {{ carregando ? 'Validando acesso...' : 'Entrar no sistema' }}
+            <i *ngIf="!carregando" class="bi bi-arrow-right ms-2" aria-hidden="true"></i>
+          </button>
+        </form>
+
+        <div class="login-security">
+          <i class="bi bi-shield-lock" aria-hidden="true"></i>
+          <span>Acesso exclusivo para operadores e administradores autorizados</span>
+        </div>
+
+        <footer class="login-footer">
+          <span>© Museu da Música de Itu</span>
+          <span>Sistema Institucional de Acervo</span>
+        </footer>
+      </div>
+    </main>
+  </div>
+</div>

@@ -1,0 +1,253 @@
+.hero-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  padding: 0.75rem 0 1.75rem;
+  border-bottom: 1px solid var(--mm-border);
+  margin-bottom: 1.5rem;
+}
+
+.hero-copy h1 {
+  margin: 0.4rem 0 0.5rem;
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  color: var(--mm-ink);
+}
+
+.hero-copy h1 span {
+  color: var(--mm-blue);
+}
+
+.hero-copy p {
+  margin: 0;
+  color: var(--mm-text);
+  font-size: 0.95rem;
+  max-width: 600px;
+  line-height: 1.6;
+}
+
+.hero-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.9rem;
+}
+
+.hero-date {
+  text-align: right;
+}
+
+.hero-date span {
+  display: block;
+  color: var(--mm-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.hero-date strong {
+  display: block;
+  color: var(--mm-blue);
+  font-family: 'Roboto Condensed', sans-serif;
+  font-size: 3rem;
+  line-height: 0.92;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.attention-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 0.9rem;
+}
+
+.attention-card {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.95rem 1.15rem;
+  border-radius: var(--mm-radius-md);
+  border: 1px solid var(--mm-border);
+  background: var(--mm-surface);
+}
+
+.attention-card.is-warning {
+  background: var(--mm-danger-bg);
+  border-color: var(--mm-danger-border);
+}
+
+.attention-card.is-gold {
+  background: var(--mm-gold-light);
+  border-color: var(--mm-gold-border);
+}
+
+.attention-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--mm-blue);
+  font-size: 1.15rem;
+}
+
+.attention-card p {
+  font-size: 0.82rem;
+  color: var(--mm-text);
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.activity-list {
+  padding: 0.25rem 1.5rem;
+}
+
+.activity-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.95rem 0;
+  border-bottom: 1px solid #eef1f6;
+}
+
+.activity-row:last-child {
+  border-bottom: 0;
+}
+
+.activity-date {
+  text-align: center;
+  padding: 0.35rem 0.25rem;
+  border-radius: var(--mm-radius-sm);
+  background: var(--mm-blue-soft);
+}
+
+.activity-date strong {
+  display: block;
+  font-family: 'Roboto Condensed', sans-serif;
+  font-size: 1.2rem;
+  line-height: 1;
+  color: var(--mm-blue);
+}
+
+.activity-date span {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--mm-gold-dark);
+}
+
+.activity-info strong {
+  font-size: 0.93rem;
+  color: var(--mm-ink);
+}
+
+.activity-info small {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--mm-muted);
+  font-size: 0.8rem;
+}
+
+.bg-mm-blue {
+  background-color: var(--mm-blue);
+}
+
+.bg-mm-gold {
+  background-color: var(--mm-gold);
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+
+.legend-dot.is-blue {
+  background: var(--mm-blue);
+}
+
+.legend-dot.is-gold {
+  background: var(--mm-gold);
+}
+
+.cat-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.cat-track {
+  height: 7px;
+  border-radius: 999px;
+  background: #edf0f6;
+  overflow: hidden;
+}
+
+.cat-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--mm-blue);
+}
+
+.expo-mini-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.expo-mini-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #eef1f6;
+}
+
+.expo-mini-item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+@media (max-width: 991.98px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-side {
+    align-items: flex-start;
+  }
+
+  .hero-date {
+    text-align: left;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .activity-row {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  .activity-row app-status-badge {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

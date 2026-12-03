@@ -1,0 +1,296 @@
+<div class="mm-shell">
+  <app-shell-header></app-shell-header>
+
+  <main class="mm-main">
+    <app-page-header
+      kicker="EQUIPE E ACESSOS"
+      titulo="Responsáveis e Usuários"
+      descricao="Consulte a equipe responsável pelo acervo e gerencie as contas de acesso autenticadas pela API."
+    ></app-page-header>
+
+    <app-feedback-banner
+      [erro]="erro"
+      [sucesso]="sucesso"
+      [carregando]="carregando"
+      [aviso]="isAdmin ? '' : 'Os endpoints de gerenciamento de contas (/api/auth/usuarios) são exclusivos do perfil Administrador. Os vínculos de responsáveis são exibidos pelo ID do usuário.'"
+      textoCarregamento="Carregando equipe e usuários..."
+      (limparErro)="erro = ''"
+      (limparSucesso)="sucesso = ''"
+    ></app-feedback-banner>
+
+    <div class="alert alert-info mb-4" *ngIf="!isAdmin" role="note">
+      <i class="bi bi-shield-lock me-2"></i>
+      Modo de consulta: cadastro, edição e remoção são exclusivos do perfil <strong>Administrador</strong>.
+    </div>
+
+    <div class="mm-tabs mb-4" *ngIf="isAdmin" role="tablist">
+      <button
+        type="button"
+        class="mm-tab"
+        [class.is-active]="aba === 'responsaveis'"
+        (click)="setAba('responsaveis')"
+      >
+        <i class="bi bi-person-badge me-1"></i>
+        Responsáveis ({{ responsaveis.length }})
+      </button>
+      <button
+        type="button"
+        class="mm-tab"
+        [class.is-active]="aba === 'usuarios'"
+        (click)="setAba('usuarios')"
+      >
+        <i class="bi bi-people me-1"></i>
+        Usuários do sistema ({{ usuarios.length }})
+      </button>
+    </div>
+
+    <!-- ABA RESPONSÁVEIS -->
+    <div class="row g-4" *ngIf="aba === 'responsaveis'">
+      <section class="col-lg-4">
+        <div class="mm-panel">
+          <div class="mm-panel-header">
+            <h2 class="h5 mb-0">{{ selecionado ? 'Editar responsável' : 'Cadastrar responsável' }}</h2>
+          </div>
+          <div class="mm-panel-body">
+            <form [formGroup]="formulario" (ngSubmit)="salvar()">
+              <div class="mb-3" *ngIf="usuarios.length; else campoIdManual">
+                <label class="form-label">Usuário vinculado *</label>
+                <select class="form-select" formControlName="id_usuario" (change)="aoSelecionarUsuario()">
+                  <option [ngValue]="0">Selecione um usuário</option>
+                  <option *ngFor="let u of usuarios" [ngValue]="u.id_usuario">
+                    {{ u.nome }} (@{{ u.username }}) — {{ u.cargo }}
+                  </option>
+                </select>
+                <span class="mm-field-error" *ngIf="formulario.controls.id_usuario.touched && formulario.controls.id_usuario.invalid">
+                  Selecione um usuário válido.
+                </span>
+              </div>
+              <ng-template #campoIdManual>
+                <div class="mb-3">
+                  <label class="form-label">ID do usuário *</label>
+                  <input type="number" min="1" class="form-control" formControlName="id_usuario" />
+                  <span class="mm-field-error" *ngIf="formulario.controls.id_usuario.touched && formulario.controls.id_usuario.invalid">
+                    Informe um ID de usuário válido (maior que 0).
+                  </span>
+                </div>
+              </ng-template>
+
+              <div class="mb-3">
+                <label class="form-label">Cargo / Função no acervo *</label>
+                <input class="form-control" formControlName="cargo" maxlength="50" placeholder="Ex.: Conservador" />
+                <span class="mm-field-error" *ngIf="formulario.controls.cargo.touched && formulario.controls.cargo.invalid">
+                  Informe o cargo (até 50 caracteres).
+                </span>
+              </div>
+
+              <div class="d-flex gap-2">
+                <button class="btn btn-primary" [disabled]="formulario.invalid || salvando || !isAdmin">
+                  {{ salvando ? 'Salvando...' : (selecionado ? 'Salvar alterações' : 'Cadastrar') }}
+                </button>
+                <button type="button" class="btn btn-light" *ngIf="selecionado" (click)="novo()">
+                  Cancelar
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="col-lg-8">
+        <div class="mm-panel">
+          <div class="mm-panel-header">
+            <h2 class="h5 mb-0">Equipe cadastrada ({{ filtrados.length }})</h2>
+            <div class="mm-search-box" style="max-width: 260px;">
+              <i class="bi bi-search" aria-hidden="true"></i>
+              <input class="form-control form-control-sm" [(ngModel)]="filtro" placeholder="Buscar usuário ou cargo" />
+            </div>
+          </div>
+
+          <div class="table-responsive" *ngIf="!carregando">
+            <table class="table mm-table">
+              <thead>
+                <tr>
+                  <th>ID registro</th>
+                  <th>Usuário</th>
+                  <th>Cargo</th>
+                  <th class="text-end">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let responsavel of filtrados">
+                  <td>#{{ responsavel.id_responsavel }}</td>
+                  <td>
+                    <strong>{{ usuarioDescricao(responsavel.id_usuario) }}</strong>
+                    <div class="small text-secondary">ID #{{ responsavel.id_usuario }}</div>
+                  </td>
+                  <td>{{ responsavel.cargo }}</td>
+                  <td class="text-end text-nowrap">
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-primary me-1"
+                      [disabled]="!isAdmin"
+                      (click)="editar(responsavel)"
+                    >
+                      Editar
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-danger"
+                      [disabled]="!isAdmin"
+                      (click)="solicitarExclusao(responsavel)"
+                    >
+                      Remover
+                    </button>
+                  </td>
+                </tr>
+                <tr *ngIf="!filtrados.length">
+                  <td colspan="4" class="text-center text-secondary py-4">Nenhum responsável encontrado.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ABA USUÁRIOS (SOMENTE ADMIN) -->
+    <div class="row g-4" *ngIf="aba === 'usuarios' && isAdmin">
+      <section class="col-lg-4">
+        <div class="mm-panel">
+          <div class="mm-panel-header">
+            <h2 class="h5 mb-0">{{ usuarioEditando ? 'Editar usuário' : 'Novo usuário' }}</h2>
+          </div>
+          <div class="mm-panel-body">
+            <form [formGroup]="usuarioForm" (ngSubmit)="salvarUsuario()">
+              <div class="mb-3">
+                <label class="form-label">Nome completo *</label>
+                <input class="form-control" formControlName="nome" maxlength="100" placeholder="Ex.: Maria Clara" />
+                <span class="mm-field-error" *ngIf="usuarioForm.controls.nome.touched && usuarioForm.controls.nome.invalid">
+                  Informe o nome completo (até 100 caracteres).
+                </span>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Nome de usuário (login) *</label>
+                <input class="form-control" formControlName="username" maxlength="50" placeholder="Ex.: maria.clara" />
+                <span class="mm-field-error" *ngIf="usuarioForm.controls.username.touched && usuarioForm.controls.username.invalid">
+                  Use de 4 a 50 caracteres (letras, números, ponto, hífen ou _).
+                </span>
+              </div>
+
+              <div class="mb-3" *ngIf="!usuarioEditando">
+                <label class="form-label">Senha inicial *</label>
+                <input type="password" class="form-control" formControlName="senha" maxlength="72" placeholder="Mínimo de 8 caracteres" />
+                <span class="mm-field-error" *ngIf="usuarioForm.controls.senha.touched && usuarioForm.controls.senha.invalid">
+                  A senha deve ter entre 8 e 72 caracteres.
+                </span>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Cargo / Perfil *</label>
+                <select class="form-select" formControlName="cargo">
+                  <option *ngFor="let cargo of cargosPermitidos" [value]="cargo">{{ cargo }}</option>
+                </select>
+              </div>
+
+              <div class="mb-3" *ngIf="usuarioEditando">
+                <label class="form-label">Status</label>
+                <select class="form-select" formControlName="status">
+                  <option value="Ativo">Ativo</option>
+                  <option value="Inativo">Inativo</option>
+                </select>
+              </div>
+
+              <div class="d-flex gap-2">
+                <button class="btn btn-primary" [disabled]="usuarioForm.invalid || salvando">
+                  {{ salvando ? 'Salvando...' : (usuarioEditando ? 'Salvar usuário' : 'Cadastrar usuário') }}
+                </button>
+                <button type="button" class="btn btn-light" *ngIf="usuarioEditando" (click)="novoUsuario()">
+                  Cancelar
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="col-lg-8">
+        <div class="mm-panel">
+          <div class="mm-panel-header">
+            <h2 class="h5 mb-0">Contas cadastradas ({{ usuariosFiltrados.length }})</h2>
+            <div class="mm-search-box" style="max-width: 260px;">
+              <i class="bi bi-search" aria-hidden="true"></i>
+              <input class="form-control form-control-sm" [(ngModel)]="filtroUsuario" placeholder="Buscar nome, login ou cargo" />
+            </div>
+          </div>
+
+          <div class="table-responsive" *ngIf="!carregando">
+            <table class="table mm-table">
+              <thead>
+                <tr>
+                  <th>Usuário</th>
+                  <th>Perfil</th>
+                  <th>Status</th>
+                  <th>Cadastro</th>
+                  <th class="text-end">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let u of usuariosFiltrados">
+                  <td>
+                    <strong>{{ u.nome }}</strong>
+                    <div class="small text-secondary">@{{ u.username }} · #{{ u.id_usuario }}</div>
+                  </td>
+                  <td>{{ u.cargo }}</td>
+                  <td><app-status-badge [label]="u.status"></app-status-badge></td>
+                  <td>{{ u.data_cadastro ? (u.data_cadastro | date:'dd/MM/yyyy') : '—' }}</td>
+                  <td class="text-end text-nowrap">
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-primary me-1"
+                      (click)="editarUsuario(u)"
+                    >
+                      Editar
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-danger"
+                      [disabled]="u.status !== 'Ativo' || u.id_usuario === usuario.id_usuario"
+                      (click)="solicitarDesativacaoUsuario(u)"
+                    >
+                      Desativar
+                    </button>
+                  </td>
+                </tr>
+                <tr *ngIf="!usuariosFiltrados.length">
+                  <td colspan="5" class="text-center text-secondary py-4">Nenhum usuário encontrado.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <app-shell-footer></app-shell-footer>
+
+  <app-confirm-dialog
+    [aberto]="responsavelExcluir !== null"
+    titulo="Remover responsável"
+    [mensagem]="'Confirmar a remoção do responsável ' + usuarioDescricao(responsavelExcluir?.id_usuario || 0) + '?'"
+    [carregando]="excluindo"
+    (cancelar)="responsavelExcluir = null"
+    (confirmar)="confirmarExclusao()"
+  ></app-confirm-dialog>
+
+  <app-confirm-dialog
+    [aberto]="usuarioDesativar !== null"
+    titulo="Desativar usuário"
+    [mensagem]="'Confirmar a desativação do acesso de “' + (usuarioDesativar?.nome || '') + '” (@' + (usuarioDesativar?.username || '') + ')?'"
+    textoConfirmar="Desativar"
+    [carregando]="excluindo"
+    (cancelar)="usuarioDesativar = null"
+    (confirmar)="confirmarDesativacaoUsuario()"
+  ></app-confirm-dialog>
+</div>

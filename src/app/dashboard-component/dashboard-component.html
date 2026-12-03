@@ -1,0 +1,443 @@
+<div class="mm-shell">
+  <app-shell-header></app-shell-header>
+
+  <main class="mm-main">
+    <app-feedback-banner
+      [erro]="erroApi"
+      [sucesso]="sucesso"
+      [carregando]="carregando"
+      textoCarregamento="Atualizando indicadores do acervo..."
+      (limparErro)="erroApi = ''"
+      (limparSucesso)="sucesso = ''"
+    ></app-feedback-banner>
+
+    <!-- Cabeçalho institucional do painel -->
+    <section class="hero-section">
+      <div class="hero-copy">
+        <span class="mm-kicker">PAINEL DE CONTROLE DO ACERVO</span>
+        <h1>Visão geral do <span>acervo</span></h1>
+        <p>
+          {{ saudacao }}, <strong>{{ usuario.nome }}</strong>. Acompanhe o patrimônio musical,
+          a disponibilidade das peças e as atividades em andamento no Museu da Música de Itu.
+        </p>
+      </div>
+
+      <div class="hero-side">
+        <div class="hero-date" aria-label="Data atual">
+          <span>{{ dataAtual | date:'EEEE':'':'pt-BR' | uppercase }}</span>
+          <strong>{{ dataAtual | date:'dd' }}</strong>
+          <span>{{ dataAtual | date:'MMMM':'':'pt-BR' | uppercase }} · {{ dataAtual | date:'yyyy' }}</span>
+        </div>
+
+        <div class="hero-actions no-print">
+          <button type="button" class="btn btn-primary" (click)="abrirFormulario()">
+            <i class="bi bi-plus-lg me-1"></i>
+            Nova peça
+          </button>
+          <a routerLink="/movimentacoes" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-left-right me-1"></i>
+            Movimentações
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Indicadores principais calculados da API -->
+    <section class="mm-kpi-grid mb-4" aria-label="Indicadores do acervo">
+      <article class="mm-kpi-card is-primary">
+        <div class="mm-kpi-top">
+          <span class="mm-kpi-label">Acervo total</span>
+          <span class="mm-kpi-icon"><i class="bi bi-music-note-beamed"></i></span>
+        </div>
+        <div class="mm-kpi-value">{{ totalAcervo }}</div>
+        <div class="mm-kpi-meta">
+          {{ totalCategorias }} {{ totalCategorias === 1 ? 'categoria cadastrada' : 'categorias cadastradas' }}
+        </div>
+      </article>
+
+      <article class="mm-kpi-card">
+        <div class="mm-kpi-top">
+          <span class="mm-kpi-label">No museu</span>
+          <span class="mm-kpi-icon"><i class="bi bi-bank"></i></span>
+        </div>
+        <div class="mm-kpi-value">{{ totalNoMuseu }}</div>
+        <div class="mm-kpi-meta">{{ percentualNoMuseu }}% disponível no acervo</div>
+      </article>
+
+      <article class="mm-kpi-card is-gold">
+        <div class="mm-kpi-top">
+          <span class="mm-kpi-label">Em atividades externas</span>
+          <span class="mm-kpi-icon"><i class="bi bi-box-arrow-up-right"></i></span>
+        </div>
+        <div class="mm-kpi-value">{{ totalForaMuseu }}</div>
+        <div class="mm-kpi-meta">{{ percentualForaMuseu }}% fora do museu</div>
+      </article>
+
+      <article class="mm-kpi-card">
+        <div class="mm-kpi-top">
+          <span class="mm-kpi-label">Atividades</span>
+          <span class="mm-kpi-icon"><i class="bi bi-calendar2-range"></i></span>
+        </div>
+        <div class="mm-kpi-value">{{ atividadesEmAndamento }}</div>
+        <div class="mm-kpi-meta">
+          Em andamento · {{ atividadesPlanejadas }} planejadas · {{ atividadesConcluidas }} concluídas
+        </div>
+      </article>
+    </section>
+
+    <!-- Alertas operacionais reais -->
+    <section
+      class="attention-strip mb-4"
+      *ngIf="atividadesAtrasadas.length > 0 || itensAtencaoConservacao.length > 0"
+      aria-label="Situações que exigem atenção"
+    >
+      <div class="attention-card is-warning" *ngIf="atividadesAtrasadas.length > 0">
+        <div class="attention-icon"><i class="bi bi-clock-history"></i></div>
+        <div class="flex-grow-1">
+          <strong>{{ atividadesAtrasadas.length }} {{ atividadesAtrasadas.length === 1 ? 'atividade com retorno em atraso' : 'atividades com retorno em atraso' }}</strong>
+          <p class="mb-0">
+            Existem atividades com data prevista vencida e sem registro de retorno real.
+          </p>
+        </div>
+        <a routerLink="/relatorios" class="btn btn-sm btn-outline-primary">Ver detalhes</a>
+      </div>
+
+      <div class="attention-card is-gold" *ngIf="itensAtencaoConservacao.length > 0">
+        <div class="attention-icon"><i class="bi bi-shield-exclamation"></i></div>
+        <div class="flex-grow-1">
+          <strong>{{ itensAtencaoConservacao.length }} {{ itensAtencaoConservacao.length === 1 ? 'peça exige cuidado de conservação' : 'peças exigem cuidado de conservação' }}</strong>
+          <p class="mb-0">
+            Itens classificados como “Ruim” ou “Precisa de restauração”.
+          </p>
+        </div>
+        <a routerLink="/acervo" class="btn btn-sm btn-outline-primary">Consultar acervo</a>
+      </div>
+    </section>
+
+    <!-- Grid principal: Movimentações recentes + Situação & Categorias -->
+    <div class="dashboard-grid mb-4">
+      <section class="mm-panel">
+        <div class="mm-panel-header">
+          <div>
+            <span class="mm-kicker">ACOMPANHAMENTO</span>
+            <h2 class="h4 mb-0 mt-1">Movimentações e atividades recentes</h2>
+          </div>
+          <a routerLink="/movimentacoes" class="btn btn-sm btn-outline-primary">
+            Ver todas <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+
+        <div class="mm-empty" *ngIf="!carregando && atividadesRecentes.length === 0">
+          <div class="mm-empty-icon"><i class="bi bi-arrow-left-right"></i></div>
+          <h3>Nenhuma atividade registrada</h3>
+          <p>Registre uma movimentação ou exposição para acompanhar saídas e retornos de peças.</p>
+          <a routerLink="/movimentacoes" class="btn btn-outline-primary btn-sm">Registrar movimentação</a>
+        </div>
+
+        <div class="activity-list" *ngIf="atividadesRecentes.length > 0">
+          <article class="activity-row" *ngFor="let atv of atividadesRecentes">
+            <div class="activity-date">
+              <strong>{{ atv.dataInicio | date:'dd' }}</strong>
+              <span>{{ atv.dataInicio | date:'MMM':'':'pt-BR' | uppercase }}</span>
+            </div>
+
+            <div class="activity-info">
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <strong>{{ atv.titulo }}</strong>
+                <span class="badge text-bg-light border">{{ atv.tipo }}</span>
+                <app-status-badge *ngIf="atv.atrasada" label="Atrasada" tone="danger"></app-status-badge>
+              </div>
+              <small>
+                <i class="bi bi-geo-alt me-1"></i>{{ atv.destino }} ·
+                {{ atv.qtdItens }} {{ atv.qtdItens === 1 ? 'peça vinculada' : 'peças vinculadas' }}
+                <span *ngIf="atv.dataFimPrevista"> · Previsto: {{ atv.dataFimPrevista | date:'dd/MM/yyyy' }}</span>
+              </small>
+            </div>
+
+            <app-status-badge [label]="atv.status"></app-status-badge>
+          </article>
+        </div>
+      </section>
+
+      <div class="d-flex flex-column gap-4">
+        <!-- Distribuição física -->
+        <section class="mm-panel">
+          <div class="mm-panel-header">
+            <div>
+              <span class="mm-kicker">DISPONIBILIDADE</span>
+              <h2 class="h4 mb-0 mt-1">Situação do acervo</h2>
+            </div>
+            <a routerLink="/relatorios" class="btn btn-sm btn-link text-decoration-none p-0">Relatórios →</a>
+          </div>
+          <div class="mm-panel-body">
+            <div class="progress-stacked mb-3" style="height: 14px;" role="img" [attr.aria-label]="percentualNoMuseu + '% no museu'">
+              <div class="progress" [style.width.%]="percentualNoMuseuNum">
+                <div class="progress-bar bg-mm-blue"></div>
+              </div>
+              <div class="progress" [style.width.%]="100 - percentualNoMuseuNum">
+                <div class="progress-bar bg-mm-gold"></div>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between small mb-3">
+              <span><span class="legend-dot is-blue"></span> No museu: <strong>{{ totalNoMuseu }}</strong> ({{ percentualNoMuseu }}%)</span>
+              <span><span class="legend-dot is-gold"></span> Externo: <strong>{{ totalForaMuseu }}</strong> ({{ percentualForaMuseu }}%)</span>
+            </div>
+
+            <hr class="my-3" />
+
+            <h3 class="h6 mb-3">Peças por categoria</h3>
+            <p class="text-secondary small mb-0" *ngIf="distribuicaoCategorias.length === 0">
+              Nenhuma categoria associada a peças até o momento.
+            </p>
+            <div class="cat-bars" *ngIf="distribuicaoCategorias.length > 0">
+              <div class="cat-row" *ngFor="let cat of distribuicaoCategorias">
+                <div class="d-flex justify-content-between small mb-1">
+                  <span>{{ cat.nome }}</span>
+                  <strong>{{ cat.quantidade }} ({{ cat.percentual }}%)</strong>
+                </div>
+                <div class="cat-track">
+                  <div class="cat-fill" [style.width.%]="cat.percentual"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Exposições em destaque -->
+        <section class="mm-panel">
+          <div class="mm-panel-header">
+            <div>
+              <span class="mm-kicker">PROGRAMAÇÃO</span>
+              <h2 class="h4 mb-0 mt-1">Exposições ({{ totalExposicoes }} ativas)</h2>
+            </div>
+            <a routerLink="/exposicoes" class="btn btn-sm btn-outline-primary">Gerenciar</a>
+          </div>
+          <div class="mm-panel-body">
+            <p class="text-secondary small mb-0" *ngIf="exposicoesDestaque.length === 0">
+              Nenhuma exposição cadastrada até o momento.
+            </p>
+            <div class="expo-mini-list" *ngIf="exposicoesDestaque.length > 0">
+              <div class="expo-mini-item" *ngFor="let exp of exposicoesDestaque">
+                <div>
+                  <strong class="d-block">{{ exp.titulo }}</strong>
+                  <small class="text-secondary">{{ exp.destino }} · {{ exp.qtdItens }} peças</small>
+                </div>
+                <app-status-badge [label]="exp.status"></app-status-badge>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Consulta rápida do acervo -->
+    <section class="mm-panel">
+      <div class="mm-panel-header">
+        <div>
+          <span class="mm-kicker">PATRIMÔNIO MUSICAL</span>
+          <h2 class="h4 mb-0 mt-1">Itens do acervo</h2>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 align-items-center no-print">
+          <div class="mm-search-box" style="min-width: 240px;">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input
+              type="text"
+              class="form-control form-control-sm"
+              [(ngModel)]="filtroRapido"
+              placeholder="Filtrar peças..."
+              aria-label="Filtrar peças no painel"
+            />
+          </div>
+          <a routerLink="/acervo" class="btn btn-sm btn-outline-primary">Abrir gestão completa</a>
+        </div>
+      </div>
+
+      <div class="mm-empty" *ngIf="!carregando && itens.length === 0">
+        <div class="mm-empty-icon"><i class="bi bi-music-note-list"></i></div>
+        <h3>Nenhuma peça cadastrada</h3>
+        <p>O acervo ainda não possui peças cadastradas. Adicione o primeiro item para começar.</p>
+        <button type="button" class="btn btn-primary" (click)="abrirFormulario()">
+          Cadastrar primeira peça
+        </button>
+      </div>
+
+      <div class="table-responsive" *ngIf="itens.length > 0">
+        <table class="table mm-table">
+          <thead>
+            <tr>
+              <th>Peça</th>
+              <th>Categoria</th>
+              <th>Localização</th>
+              <th>Conservação</th>
+              <th>Situação</th>
+              <th class="text-end no-print">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of itensFiltrados">
+              <td>
+                <strong>{{ item.nome }}</strong>
+                <small class="d-block text-secondary" *ngIf="item.origem">{{ item.origem }}</small>
+              </td>
+              <td>{{ item.categoria }}</td>
+              <td>{{ item.localizacao }}</td>
+              <td><app-status-badge [label]="item.conservacao"></app-status-badge></td>
+              <td><app-status-badge [label]="item.situacao"></app-status-badge></td>
+              <td class="text-end text-nowrap no-print">
+                <a routerLink="/acervo" class="btn btn-sm btn-outline-primary me-1">Gerenciar</a>
+                <button
+                  *ngIf="isAdmin"
+                  type="button"
+                  class="btn btn-sm btn-outline-danger"
+                  title="Remover peça"
+                  aria-label="Remover peça"
+                  (click)="solicitarExclusao(item)"
+                >
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="itensFiltrados.length === 0">
+              <td colspan="6" class="text-center text-secondary py-4">
+                Nenhuma peça corresponde ao filtro informado.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <app-shell-footer></app-shell-footer>
+
+  <!-- Modal rápido de cadastro -->
+  <div class="mm-modal-overlay" *ngIf="mostrarFormulario" (click)="cancelarCadastro()">
+    <section
+      class="mm-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tituloCadastroDash"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="mm-modal-header">
+        <div>
+          <span class="mm-kicker">ACERVO DO MUSEU</span>
+          <h2 id="tituloCadastroDash">Cadastrar nova peça</h2>
+          <p class="text-secondary small mb-0">Campos com * são obrigatórios.</p>
+        </div>
+        <button type="button" class="btn-close" aria-label="Fechar" (click)="cancelarCadastro()"></button>
+      </div>
+
+      <form #formItem="ngForm" (ngSubmit)="adicionarItem()">
+        <div class="row g-3">
+          <div class="col-md-7">
+            <label for="nomeItem" class="form-label">Título da peça *</label>
+            <input
+              id="nomeItem"
+              name="nome"
+              class="form-control"
+              [(ngModel)]="novoItem.nome"
+              placeholder="Ex.: Violão de 1930"
+              minlength="2"
+              maxlength="150"
+              required
+            />
+          </div>
+
+          <div class="col-md-5">
+            <label for="categoriaItem" class="form-label">Categoria *</label>
+            <select
+              id="categoriaItem"
+              name="categoria"
+              class="form-select"
+              [(ngModel)]="novoItem.categoria"
+              required
+            >
+              <option value="" disabled>Selecione</option>
+              <option *ngFor="let categoria of categorias" [value]="categoria.nome">
+                {{ categoria.nome }}
+              </option>
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label for="origemItem" class="form-label">Origem</label>
+            <input
+              id="origemItem"
+              name="origem"
+              class="form-control"
+              [(ngModel)]="novoItem.origem"
+              placeholder="Ex.: Doação Família Almeida"
+              maxlength="100"
+            />
+          </div>
+
+          <div class="col-md-3">
+            <label for="dataAquisicaoItem" class="form-label">Data de aquisição</label>
+            <input
+              id="dataAquisicaoItem"
+              name="dataAquisicao"
+              type="date"
+              class="form-control"
+              [(ngModel)]="novoItem.dataAquisicao"
+            />
+          </div>
+
+          <div class="col-md-3">
+            <label for="conservacaoItem" class="form-label">Conservação</label>
+            <select
+              id="conservacaoItem"
+              name="conservacao"
+              class="form-select"
+              [(ngModel)]="novoItem.conservacao"
+            >
+              <option *ngFor="let estado of estadosConservacao" [value]="estado">{{ estado }}</option>
+            </select>
+          </div>
+
+          <div class="col-12">
+            <label for="localItem" class="form-label">Referência de localização (opcional)</label>
+            <input
+              id="localItem"
+              name="localizacao"
+              class="form-control"
+              [(ngModel)]="novoItem.localizacao"
+              placeholder="Ex.: Sala Principal · Vitrine 2 (ou registre em Localizações)"
+            />
+          </div>
+
+          <div class="col-12">
+            <label for="descricaoItem" class="form-label">Descrição</label>
+            <textarea
+              id="descricaoItem"
+              name="descricao"
+              class="form-control"
+              rows="3"
+              [(ngModel)]="novoItem.descricao"
+              placeholder="Características históricas, materiais e observações..."
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="mm-modal-footer">
+          <button type="button" class="btn btn-light" (click)="cancelarCadastro()">Cancelar</button>
+          <button type="submit" class="btn btn-primary" [disabled]="formItem.invalid || salvando">
+            <i class="bi bi-check2 me-1"></i>
+            {{ salvando ? 'Salvando...' : 'Salvar peça' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <app-confirm-dialog
+    [aberto]="itemParaExcluir !== null"
+    titulo="Excluir peça do acervo"
+    [mensagem]="'Deseja realmente excluir a peça “' + (itemParaExcluir?.nome || '') + '”? Esta ação removerá também seus vínculos no banco.'"
+    [carregando]="excluindo"
+    (cancelar)="itemParaExcluir = null"
+    (confirmar)="confirmarExclusao()"
+  ></app-confirm-dialog>
+</div>
